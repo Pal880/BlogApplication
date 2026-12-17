@@ -1,0 +1,19 @@
+package com.mb.blog_application.dto;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.List;
+import java.util.Set;
+
+@Getter
+@Setter
+public class PostCreateDTO {
+    private  Long id;
+    private String title;
+    private String excerpt;
+    private String content;
+    private String author;
+    private boolean published = true;
+    private List<String> tags;
+}

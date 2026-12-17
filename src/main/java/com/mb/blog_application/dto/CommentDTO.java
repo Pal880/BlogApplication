@@ -1,0 +1,19 @@
+package com.mb.blog_application.dto;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+public class CommentDTO {
+
+
+    private String name;
+    private String email;
+    private String comment;
+    private Long postId;
+    private LocalDateTime createdAt;
+    private LocalDateTime  updatedAt;
+}
