@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><title>Blog</title>
+    <link rel="stylesheet" th:href="@{/css/blog.css}">
+</head>
+<body>
+<header><a th:href="@{/}"><h1>My Blog</h1></a>
+    <a class="btn" th:href="@{/posts/new}">+ New post</a></header>
+
+<div class="layout">
+    <!-- search + filters + sort: one GET form, so everything is sent together -->
+    <aside>
+        <form method="get" th:action="@{/}">
+            <input type="text" name="search" th:value="${search}" placeholder="Search posts...">
+
+            <h4>Author</h4>
+            <label th:each="a : ${filter.authors}">
+                <input type="checkbox" name="authorId" th:value="${a}" th:checked="${selAuthors.contains(a)}">
+                <span th:text="${a}"></span>
+            </label>
+
+            <h4>Tags</h4>
+            <label th:each="t : ${filter.tags}">
+                <input type="checkbox" name="tagId" th:value="${t.id}" th:checked="${selTags.contains(t.id)}">
+                <span th:text="${t.name}"></span>
+            </label>
+
+            <h4>Published between</h4>
+            <input type="date" name="fromDate" th:value="${fromDate}">
+            <input type="date" name="toDate" th:value="${toDate}">
+
+            <h4>Sort by published date</h4>
+            <input type="hidden" name="sortField" value="publishedAt">
+            <select name="order">
+                <option value="desc" th:selected="${order == 'desc'}">Newest first</option>
+                <option value="asc"  th:selected="${order == 'asc'}">Oldest first</option>
+            </select>
+            <input type="hidden" name="limit" th:value="${limit}">
+
+            <button type="submit">Apply</button>
+            <a th:href="@{/}">Clear all</a>
+        </form>
+    </aside>
+
+    <main>
+        <p><span th:text="${page.totalElements}"></span> posts found</p>
+
+        <article th:each="p : ${posts}">
+            <h2><a th:href="@{/posts/{id}(id=${p.id})}" th:text="${p.title}"></a></h2>
+            <small>
+                By <span th:text="${p.author}"></span> ·
+                <span th:text="${#temporals.format(p.publishedAt, 'dd MMM yyyy HH:mm')}"></span>
+            </small>
+            <p th:text="${p.excerpt}"></p>
+            <span class="tag" th:each="t : ${p.tags}" th:text="${t}"></span>
+        </article>
+        <p th:if="${posts.isEmpty()}">No posts match your search.</p>
+
+        <!-- pagination: ?start=1 / 11 / 21 with the same limit -->
+        <nav class="pager" th:if="${page.totalPages > 1}">
+            <a th:if="${page.hasPrevious()}"
+               th:href="@{${'/' + baseQuery + '&start=' + ((page.number - 1) * limit + 1)}}">« Prev</a>
+            <a th:each="i : ${#numbers.sequence(1, page.totalPages)}"
+               th:href="@{${'/' + baseQuery + '&start=' + ((i - 1) * limit + 1)}}"
+               th:text="${i}" th:classappend="${i == page.number + 1} ? 'active'"></a>
+            <a th:if="${page.hasNext()}"
+               th:href="@{${'/' + baseQuery + '&start=' + ((page.number + 1) * limit + 1)}}">Next »</a>
+        </nav>
+    </main>
+</div>
+</body>
+</html>
