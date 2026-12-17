@@ -57,7 +57,7 @@ public class CommentServiceImpl implements CommentService {
         Comments comment = commentRepository.findById(commentId)
                 .orElseThrow(() ->
                         new RuntimeException("Comment not found"));
-
+        dto.setId(comment.getId());
         comment.setName(dto.getName());
         comment.setEmail(dto.getEmail());
         comment.setComment(dto.getComment());
@@ -93,6 +93,7 @@ public class CommentServiceImpl implements CommentService {
 
         CommentDTO dto = new CommentDTO();
 
+        dto.setId(comment.getId());
         dto.setName(comment.getName());
         dto.setComment(comment.getComment());
         dto.setPostId(comment.getPost().getId());

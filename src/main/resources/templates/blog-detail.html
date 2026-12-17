@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title th:text="${post.title}">Post</title>
+    <link rel="stylesheet" th:href="@{/css/blog.css}"></head>
+<body>
+<header><a th:href="@{/}"><h1>My Blog</h1></a></header>
+<main class="single">
+    <h1 th:text="${post.title}"></h1>
+    <small>By <span th:text="${post.author}"></span> ·
+        <span th:text="${#temporals.format(post.publishedAt, 'dd MMM yyyy HH:mm')}"></span></small>
+    <div><span class="tag" th:each="t : ${post.tags}" th:text="${t}"></span></div>
+    <div class="content" th:text="${post.content}"></div>
+
+    <a class="btn" th:href="@{/posts/{id}/edit(id=${post.id})}">Edit</a>
+    <form class="inline" th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
+          onsubmit="return confirm('Delete this post?')">
+        <button>Delete</button>
+    </form>
+
+    <h3>Comments (<span th:text="${comments.totalElements}"></span>)</h3>
+    <div class="comment" th:each="c : ${comments.content}">
+        <b th:text="${c.name}"></b> <small th:text="${c.email}"></small>
+        <p th:text="${c.comment}"></p>
+
+        <details>
+            <summary>Edit</summary>
+            <form th:action="@{/comments/{id}/update(id=${c.id})}" method="post">
+                <input type="hidden" name="postId" th:value="${post.id}">
+                <input name="name" th:value="${c.name}" required>
+                <input name="email" type="email" th:value="${c.email}" required>
+                <textarea name="comment" th:text="${c.comment}" required></textarea>
+                <button>Save</button>
+            </form>
+        </details>
+        <form class="inline" th:action="@{/comments/{id}/delete(id=${c.id})}" method="post">
+            <input type="hidden" name="postId" th:value="${post.id}">
+            <button>Delete</button>
+        </form>
+    </div>
+
+    <h3>Add a comment</h3>
+    <form th:action="@{/posts/{id}/comments(id=${post.id})}" method="post">
+        <input name="name" placeholder="Name" required>
+        <input name="email" type="email" placeholder="Email" required>
+        <textarea name="comment" placeholder="Comment" required></textarea>
+        <button>Post comment</button>
+    </form>
+</main>
+</body>
+</html>

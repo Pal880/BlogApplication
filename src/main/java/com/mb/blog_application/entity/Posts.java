@@ -25,7 +25,7 @@ public class Posts extends AuditEntity {
     @Column(nullable = false)
     private String title;
 
-    @Column(length = 500)
+    @Column(columnDefinition = "TEXT")
     private String excerpt;
 
     @Column(nullable = false, columnDefinition = "TEXT")
