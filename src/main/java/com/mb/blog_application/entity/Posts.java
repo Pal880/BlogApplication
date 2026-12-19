@@ -12,10 +12,8 @@ import java.util.Set;
 
 
 @Entity
-@Table(name = "posts")
 @Getter
 @Setter
-@NoArgsConstructor
 public class Posts extends AuditEntity {
 
     @Id
@@ -40,7 +38,7 @@ public class Posts extends AuditEntity {
     @Column(name = "is_published", nullable = false)
     private boolean published = true;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "post_tags",
             joinColumns = @JoinColumn(name = "post_id"),

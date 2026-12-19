@@ -12,11 +12,8 @@ public interface PostService {
 
     Posts createPost(PostCreateDTO dto);
     String updatePost(PostCreateDTO dto, int id);
-    void   deletePost(Long Id);
-  //  List<PostCreateDTO> getPosts();
+    void deletePost(Long Id);
     PostCreateDTO getBlogById(Long id);
-    Page<PostCreateDTO> getPostss(String search, List<String> authors, List<Long> tagIds,
-                                 LocalDate from, LocalDate to, String order, int start, int limit);
-
+    Page<PostCreateDTO> getPosts(String search, List<String> authors, List<Long> tagIds,LocalDate from, LocalDate to, String order, int start, int limit);
     FilterDTO getFilterData();
 }

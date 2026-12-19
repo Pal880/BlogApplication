@@ -5,7 +5,6 @@ import com.mb.blog_application.entity.Comments;
 import com.mb.blog_application.entity.Posts;
 import com.mb.blog_application.repository.CommentRepository;
 import com.mb.blog_application.repository.PostRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,7 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@RequiredArgsConstructor
+
 public class CommentServiceImpl implements CommentService {
 
     @Autowired
@@ -25,13 +24,9 @@ public class CommentServiceImpl implements CommentService {
     @Transactional
     public String addComment(CommentDTO dto, Long postId) {
 
-        Posts post = postRepository.findById(postId)
-                .orElseThrow(() ->
-                        new RuntimeException("Post not found"));
-
+        Posts post = postRepository.findById(postId).orElseThrow(() -> new RuntimeException("Post not found"));
         Comments comment = toEntity(dto);
         comment.setPost(post);
-
         commentRepository.save(comment);
 
         return "Comment added successfully";
@@ -54,9 +49,7 @@ public class CommentServiceImpl implements CommentService {
     @Transactional
     public String updateComment(Long commentId, CommentDTO dto) {
 
-        Comments comment = commentRepository.findById(commentId)
-                .orElseThrow(() ->
-                        new RuntimeException("Comment not found"));
+        Comments comment = commentRepository.findById(commentId).orElseThrow(() -> new RuntimeException("Comment not found"));
         dto.setId(comment.getId());
         comment.setName(dto.getName());
         comment.setEmail(dto.getEmail());

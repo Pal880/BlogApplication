@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Application</title>
+    <link rel="stylesheet" th:href="@{/css/blog.css}">
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-content">
+        <a th:href="@{/}" class="logo">My Blog</a>
+        <a th:href="@{/posts/new}" class="btn btn-primary">New Post</a>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="page-heading">
+        <h1>Explore Blog Posts</h1>
+        <p>Read articles and share your thoughts.</p>
+    </section>
+
+    <!-- Search and Filters -->
+    <section class="filter-section">
+        <form th:action="@{/}" method="get" class="filter-form">
+
+            <div class="form-group">
+                <label for="search">Search</label>
+                <input type="text"
+                       id="search"
+                       name="search"
+                       placeholder="Title, content, author or tag..."
+                       th:value="${search}">
+            </div>
+
+            <div class="form-group">
+                <label>Authors</label>
+                <details class="dropdown">
+                    <summary>
+                        <span th:text="${#lists.isEmpty(selAuthors)} ? 'All authors' : ${#lists.size(selAuthors)} + ' selected'">All authors</span>
+                    </summary>
+                    <div class="dropdown-panel">
+                        <label class="dropdown-item" th:each="a : ${filter.authors}">
+                            <input type="checkbox"
+                                   name="authorId"
+                                   th:value="${a}"
+                                   th:checked="${selAuthors != null and selAuthors.contains(a)}">
+                            <span th:text="${a}"></span>
+                        </label>
+                    </div>
+                </details>
+            </div>
+
+            <div class="form-group">
+                <label>Tags</label>
+                <details class="dropdown">
+                    <summary>
+                        <span th:text="${#lists.isEmpty(selTags)} ? 'All tags' : ${#lists.size(selTags)} + ' selected'">All tags</span>
+                    </summary>
+                    <div class="dropdown-panel">
+                        <label class="dropdown-item" th:each="t : ${filter.tags}">
+                            <input type="checkbox"
+                                   name="tagId"
+                                   th:value="${t.id}"
+                                   th:checked="${selTags != null and selTags.contains(t.id)}">
+                            <span th:text="${t.name}"></span>
+                        </label>
+                    </div>
+                </details>
+            </div>
+
+            <div class="form-group">
+                <label for="fromDate">From Date</label>
+                <input type="date" id="fromDate" name="fromDate" th:value="${fromDate}">
+            </div>
+
+            <div class="form-group">
+                <label for="toDate">To Date</label>
+                <input type="date" id="toDate" name="toDate" th:value="${toDate}">
+            </div>
+
+            <input type="hidden" name="sortField" value="publishedAt">
+
+            <div class="form-group">
+                <label for="order">Sort By Published Date</label>
+                <select name="order" id="order">
+                    <option value="desc" th:selected="${order == 'desc'}">Newest First</option>
+                    <option value="asc" th:selected="${order == 'asc'}">Oldest First</option>
+                </select>
+            </div>
+
+            <div class="form-group filter-actions">
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+                <a th:href="@{/}" class="btn btn-secondary">Clear Filters</a>
+            </div>
+
+        </form>
+    </section>
+
+    <!-- Blog Posts -->
+    <section class="posts-section">
+
+        <div class="posts-grid">
+
+            <article class="post-card" th:each="p : ${posts}">
+
+                <div class="post-card-content">
+
+                    <h2>
+                        <a th:href="@{/posts/{id}(id=${p.id})}"
+                           th:text="${p.title}">
+                            Post Title
+                        </a>
+                    </h2>
+
+                    <div class="post-meta">
+                        <span>
+                            By <span th:text="${p.author}">Author</span>
+                        </span>
+
+                        <span th:if="${p.publishedAt != null}">
+                            <span th:text="${#temporals.format(p.publishedAt, 'dd MMM yyyy')}">
+                                Date
+                            </span>
+                        </span>
+                    </div>
+
+                    <p class="post-excerpt" th:text="${p.excerpt}">
+                        Post excerpt
+                    </p>
+
+                    <div class="post-tags">
+                        <span class="tag"
+                              th:each="t : ${p.tags}"
+                              th:text="${t}">
+                            Tag
+                        </span>
+                    </div>
+
+                    <a class="read-more"
+                       th:href="@{/posts/{id}(id=${p.id})}">
+                        Read More →
+                    </a>
+
+                </div>
+
+            </article>
+
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" th:if="${posts.isEmpty()}">
+            <h2>No Posts Found</h2>
+            <p>There are no posts matching your search or filters.</p>
+            <a th:href="@{/}" class="btn btn-primary">View All Posts</a>
+        </div>
+
+    </section>
+
+    <!-- Pagination -->
+    <nav class="pagination"
+         th:if="${page != null and page.totalPages > 1}">
+
+        <!-- Previous Page -->
+        <a th:if="${page.hasPrevious()}"
+           th:href="@{${'/' + baseQuery + '&start=' + ((page.number - 1) * limit + 1)}}">
+            ← Previous
+        </a>
+
+        <!-- Page Numbers -->
+        <a th:each="i : ${#numbers.sequence(1, page.totalPages)}"
+           th:href="@{${'/' + baseQuery + '&start=' + ((i - 1) * limit + 1)}}"
+           th:text="${i}"
+           th:classappend="${i == page.number + 1} ? 'active' : ''">
+            1
+        </a>
+
+        <!-- Next Page -->
+        <a th:if="${page.hasNext()}"
+           th:href="@{${'/' + baseQuery + '&start=' + ((page.number + 1) * limit + 1)}}">
+            Next →
+        </a>
+
+    </nav>
+
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <p>© 2026 My Blog. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    document.addEventListener('click', e => {
+        document.querySelectorAll('details.dropdown[open]').forEach(d => {
+            if (!d.contains(e.target)) d.removeAttribute('open');
+        });
+    });
+</script>
+
+</body>
+</html>
