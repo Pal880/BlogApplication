@@ -7,7 +7,6 @@ import com.mb.blog_application.entity.Posts;
 import com.mb.blog_application.entity.Tags;
 import com.mb.blog_application.repository.PostRepository;
 import com.mb.blog_application.repository.TagRepository;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -22,13 +21,12 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
-@RequiredArgsConstructor
-public class PostServiceImpl implements PostService{
+public class PostServiceImpl implements PostService {
 
     @Autowired
     private PostRepository postRepository;
     @Autowired
-    private  TagRepository tagRepository;
+    private TagRepository tagRepository;
 
     public PostCreateDTO getBlogById(Long id) {
 
@@ -37,11 +35,11 @@ public class PostServiceImpl implements PostService{
     }
 
 
-    public Page<PostCreateDTO> getPostss(String search, List<String> authors, List<Long> tagIds,
+    public Page<PostCreateDTO> getPosts(String search, List<String> authors, List<Long> tagIds,
                                         LocalDate from, LocalDate to,
                                         String order, int start, int limit) {
 
-        limit = Math.min(Math.max(limit, 1), 10);                 // max 10 per page
+        limit = Math.min(Math.max(limit, 1), 10);                 // max 10 per page (1- 10)
         int page = Math.max(start - 1, 0) / limit;                // start 1, 11, 21 -> page 0, 1, 2
 
         Sort sort = "asc".equalsIgnoreCase(order)
@@ -50,14 +48,14 @@ public class PostServiceImpl implements PostService{
         Pageable pageable = PageRequest.of(page, limit, sort);
 
         boolean noAuthors = authors == null || authors.isEmpty();
-        boolean noTags    = tagIds == null || tagIds.isEmpty();
+        boolean noTags = tagIds == null || tagIds.isEmpty();
 
         return postRepository.search(
                 search == null || search.isBlank() ? "" : "%" + search.trim().toLowerCase() + "%",
-                noAuthors, noAuthors ? List.of("") : authors,      // dummy list: an empty IN () list can fail
-                noTags,    noTags    ? List.of(-1L) : tagIds,
+                noAuthors, noAuthors ? List.of("") : authors,
+                noTags, noTags ? List.of(-1L) : tagIds,
                 from == null ? LocalDateTime.of(1970, 1, 1, 0, 0) : from.atStartOfDay(),
-                to   == null ? LocalDateTime.of(3000, 1, 1, 0, 0) : to.plusDays(1).atStartOfDay(),
+                to == null ? LocalDateTime.of(3000, 1, 1, 0, 0) : to.plusDays(1).atStartOfDay(),
                 pageable
         ).map(this::toDTO);
     }
@@ -88,28 +86,30 @@ public class PostServiceImpl implements PostService{
         return postRepository.save(post);
     }
 
-        @Transactional
-        public String updatePost(PostCreateDTO dto, int id) {
+    @Transactional
+    public String updatePost(PostCreateDTO dto, int id) {
 
-            Posts post = postRepository.findById((long) id)
-                    .orElseThrow(() -> new RuntimeException("Post not found"));
+//            Posts post = postRepository.findById((long) id)
+//                    .orElseThrow(() -> new RuntimeException("Post not found"));
 
-            // Update post details
-            if (dto != null) {
-                post.setTitle(dto.getTitle());
-                post.setContent(dto.getContent());
-                post.setAuthor(dto.getAuthor());
-                post.setPublished(dto.isPublished());
-                post.setExcerpt(generateExcerpt(dto.getContent()));
-                post.setUpdatedAt(LocalDateTime.now());
-            }
-            // Update tags
-            Set<Tags> tags = getOrCreateTags(dto.getTags());
-            post.setTags(tags);
-            // Save updated post
-            postRepository.save(post);
-            return "Post updated successfully";
+        Posts post = postRepository.findById((long) id).orElseThrow(() -> new RuntimeException("Post not found"));
+
+        // Update post details
+        if (dto != null) {
+            post.setTitle(dto.getTitle());
+            post.setContent(dto.getContent());
+            post.setAuthor(dto.getAuthor());
+            post.setPublished(dto.isPublished());
+            post.setExcerpt(generateExcerpt(dto.getContent()));
+            post.setUpdatedAt(LocalDateTime.now());
         }
+        // Update tags
+        Set<Tags> tags = getOrCreateTags(dto.getTags());
+        post.setTags(tags);
+        // Save updated post
+        postRepository.save(post);
+        return "Post updated successfully";
+    }
 
     public void deletePost(Long id) {
         Posts post = postRepository.findById(id).orElseThrow(() -> new RuntimeException("Post not found"));
@@ -156,33 +156,32 @@ public class PostServiceImpl implements PostService{
     }
 
 
+    public PostCreateDTO toDTO(Posts post) {
 
-        public PostCreateDTO toDTO(Posts post) {
+        PostCreateDTO dto = new PostCreateDTO();
 
-            PostCreateDTO dto = new PostCreateDTO();
+        dto.setId(post.getId());
+        dto.setTitle(post.getTitle());
+        dto.setContent(post.getContent());
+        dto.setExcerpt(post.getExcerpt());
+        dto.setAuthor(post.getAuthor());
+        dto.setPublished(post.isPublished());
+        dto.setPublishedAt(post.getPublishedAt());
+        List<String> tagNames = new ArrayList<>();
 
-            dto.setId(post.getId());
-            dto.setTitle(post.getTitle());
-            dto.setContent(post.getContent());
-            dto.setExcerpt(post.getExcerpt());
-            dto.setAuthor(post.getAuthor());
-            dto.setPublished(post.isPublished());
-            dto.setPublishedAt(post.getPublishedAt());
-            List<String> tagNames = new ArrayList<>();
-
-            for (Tags tag : post.getTags()) {
-                tagNames.add(tag.getName());
-            }
-
-            dto.setTags(tagNames);
-
-            return dto;
+        for (Tags tag : post.getTags()) {
+            tagNames.add(tag.getName());
         }
+
+        dto.setTags(tagNames);
+
+        return dto;
+    }
 
     public FilterDTO getFilterData() {
         FilterDTO filterDTO = new FilterDTO();
-        List<TagDTO>  tags =    tagRepository.getAllTags();
-        List<String> authors =  postRepository.getAllAuthors();
+        List<TagDTO> tags = tagRepository.getAllTags();
+        List<String> authors = postRepository.getAllAuthors();
         filterDTO.setAuthors(authors);
         filterDTO.setTags(tags);
         return filterDTO;

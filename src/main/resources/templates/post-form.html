@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>New / Edit Post</title>
+
+    <link rel="stylesheet" th:href="@{/css/blog.css}">
+</head>
+
+<body>
+
+<header class="header">
+    <a th:href="@{/}" class="logo">My Blog Application</a>
+
+    <a th:href="@{/}" class="header-link">Home</a>
+</header>
+
+<main class="form-container">
+
+    <a th:href="@{/}" class="back-link">← Back to Posts</a>
+
+    <div class="form-heading">
+
+        <h1 th:text="${post.id == null} ? 'Create a New Post' : 'Edit Your Post'">
+            New Post
+        </h1>
+
+        <p>Share your thoughts and ideas with the world.</p>
+
+    </div>
+
+    <form th:action="${post.id == null}
+                     ? @{/posts}
+                     : @{/posts/{id}/update(id=${post.id})}"
+          method="post"
+          class="post-form">
+
+        <label for="title">Post Title</label>
+
+        <input id="title"
+               name="title"
+               th:value="${post.title}"
+               placeholder="Enter your post title"
+               required>
+
+        <label for="author">Author</label>
+
+        <input id="author"
+               name="author"
+               th:value="${post.author}"
+               placeholder="Enter author name"
+               required>
+
+        <label for="tags">Tags (comma separated)</label>
+
+        <!-- tags is List<String>, so join it directly -->
+        <input id="tags"
+               name="tags"
+               th:value="${post.tags == null ? '' : #strings.listJoin(post.tags, ', ')}"
+               placeholder="Java, Spring Boot, Hibernate">
+
+        <label for="content">Post Content</label>
+
+        <textarea id="content"
+                  name="content"
+                  rows="16"
+                  placeholder="Write your post here..."
+                  required
+                  th:text="${post.content}"></textarea>
+
+        <label class="published-label">
+
+            <input type="checkbox"
+                   name="published"
+                   value="true"
+                   th:checked="${post.id == null or post.published}">
+
+            <span>Publish this post</span>
+
+        </label>
+
+        <input type="hidden" name="_published" value="on">
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn btn-primary">
+                Save Post
+            </button>
+
+            <a th:href="@{/}" class="btn btn-light">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</main>
+
+<footer>
+    <p>© 2026 My Blog Application. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

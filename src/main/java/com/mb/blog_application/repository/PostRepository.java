@@ -30,6 +30,6 @@ public interface PostRepository extends JpaRepository<Posts, Long>{
                        @Param("from") LocalDateTime from,     @Param("to") LocalDateTime to,
                        Pageable pageable);
 
-    @Query("SELECT DISTINCT p.author FROM Posts p")
+    @Query("SELECT DISTINCT p.author FROM Posts p ORDER BY p.author ASC")
     List<String> getAllAuthors();
 }

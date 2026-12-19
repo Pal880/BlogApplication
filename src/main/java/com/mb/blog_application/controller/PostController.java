@@ -65,7 +65,7 @@ public class PostController {
             @RequestParam(defaultValue = "1") int start,
             @RequestParam(defaultValue = "10") int limit) {
 
-        Page<PostCreateDTO> posts = postService.getPostss(search, author, tagId, fromDate, toDate, order, start, limit);
+        Page<PostCreateDTO> posts = postService.getPosts(search, author, tagId, fromDate, toDate, order, start, limit);
         return ResponseEntity.ok(posts);
     }
 
