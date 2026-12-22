@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | My Blog</title>
+    <link rel="stylesheet" th:href="@{/css/blog.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="form-container">
+    <div class="form-heading"><h1>Create an account</h1></div>
+
+    <p th:if="${error}" th:text="${error}" style="color:#b91c1c"></p>
+
+    <form th:action="@{/register}" th:object="${user}" method="post" class="post-form">
+        <label for="name">Name</label>
+        <input id="name" th:field="*{name}" required>
+
+        <label for="email">Email</label>
+        <input id="email" type="email" th:field="*{email}" required>
+
+        <label for="password">Password (min 6 characters)</label>
+        <input id="password" type="password" th:field="*{password}" required>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Register</button>
+            <a th:href="@{/login}" class="btn btn-light">Already have an account?</a>
+        </div>
+    </form>
+</main>
+
+</body>
+</html>

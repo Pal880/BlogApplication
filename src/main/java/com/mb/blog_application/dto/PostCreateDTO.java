@@ -10,6 +10,7 @@ import java.util.Set;
 @Getter
 @Setter
 public class PostCreateDTO {
+    private Long ownerId;
     private  Long id;
     private String title;
     private String excerpt;

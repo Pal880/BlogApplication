@@ -7,7 +7,7 @@ import org.springframework.data.domain.Pageable;
 public interface CommentService {
 
 
-    String addComment(CommentDTO dto, Long postId);
+    String addComment(CommentDTO dto, Long postId,Long userId);
     Page<CommentDTO> getComments(Long postId, Pageable pageable);
     String updateComment(Long commentId, CommentDTO dto);
     String deleteComment(Long commentId);;

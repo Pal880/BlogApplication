@@ -46,13 +46,16 @@
                placeholder="Enter your post title"
                required>
 
+
         <label for="author">Author</label>
 
         <input id="author"
                name="author"
                th:value="${post.author}"
-               placeholder="Enter author name"
-               required>
+               th:disabled="${!isAdmin}"
+               placeholder="Enter author name">
+
+        <small th:if="${!isAdmin}">Posts are published under your own name.</small>
 
         <label for="tags">Tags (comma separated)</label>
 
@@ -101,7 +104,6 @@
 </main>
 
 <footer>
-    <p>© 2026 My Blog Application. All rights reserved.</p>
 </footer>
 
 </body>
