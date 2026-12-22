@@ -1,12 +1,18 @@
 package com.mb.blog_application.service;
 
+import com.mb.blog_application.entity.Post;
+import com.mb.blog_application.repository.UserRepository;
+import com.mb.blog_application.security.CustomUserDetails;
+import com.mb.blog_application.security.SecurityUtils;
+import org.springframework.security.access.AccessDeniedException;
 import com.mb.blog_application.dto.FilterDTO;
 import com.mb.blog_application.dto.PostCreateDTO;
 import com.mb.blog_application.dto.TagDTO;
-import com.mb.blog_application.entity.Posts;
+import com.mb.blog_application.entity.Post;
 import com.mb.blog_application.entity.Tags;
 import com.mb.blog_application.repository.PostRepository;
 import com.mb.blog_application.repository.TagRepository;
+import com.mb.blog_application.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -27,10 +33,12 @@ public class PostServiceImpl implements PostService {
     private PostRepository postRepository;
     @Autowired
     private TagRepository tagRepository;
+    @Autowired
+    private UserRepository userRepository;
 
     public PostCreateDTO getBlogById(Long id) {
 
-        Posts post = postRepository.findById(id).orElseThrow(() -> new RuntimeException("Post not found with id: " + id));
+        Post post = postRepository.findById(id).orElseThrow(() -> new RuntimeException("Post not found with id: " + id));
         return toDTO(post);
     }
 
@@ -59,60 +67,60 @@ public class PostServiceImpl implements PostService {
                 pageable
         ).map(this::toDTO);
     }
-
     @Transactional
-    public Posts createPost(PostCreateDTO dto) {
+    public Post createPost(PostCreateDTO dto) {
 
-        // Create and set post details
-        Posts post = new Posts();
+        CustomUserDetails current = SecurityUtils.getCurrentUser()
+                .orElseThrow(() -> new AccessDeniedException("Login required"));
 
+        Post post = new Post();
         post.setTitle(dto.getTitle());
         post.setContent(dto.getContent());
-        post.setAuthor(dto.getAuthor());
+        post.setAuthor(resolveAuthorForCreate(dto, current));            // changed
+        post.setOwner(userRepository.getReferenceById(current.getId())); // new
         post.setPublished(dto.isPublished());
         post.setPublishedAt(LocalDateTime.now());
         post.setUpdatedAt(LocalDateTime.now());
-
-        // Generate excerpt
         post.setExcerpt(generateExcerpt(dto.getContent()));
+        post.setTags(getOrCreateTags(dto.getTags()));
 
-        // Get existing tags or create new tags
-        Set<Tags> tags = getOrCreateTags(dto.getTags());
-
-        // Assign tags to post
-        post.setTags(tags);
-
-        // Save post along with its tag relationships
         return postRepository.save(post);
     }
 
+    private String resolveAuthorForCreate(PostCreateDTO dto, CustomUserDetails current) {
+        if (SecurityUtils.isAdmin() && dto.getAuthor() != null && !dto.getAuthor().isBlank()) {
+            return dto.getAuthor().trim();      // admin may use any author name
+        }
+        return current.getName();               // authors always post under their own name
+    }
+
     @Transactional
-    public String updatePost(PostCreateDTO dto, int id) {
+    public String updatePost(PostCreateDTO dto, Long id) {
 
-//            Posts post = postRepository.findById((long) id)
-//                    .orElseThrow(() -> new RuntimeException("Post not found"));
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Post not found"));
 
-        Posts post = postRepository.findById((long) id).orElseThrow(() -> new RuntimeException("Post not found"));
-
-        // Update post details
         if (dto != null) {
             post.setTitle(dto.getTitle());
             post.setContent(dto.getContent());
-            post.setAuthor(dto.getAuthor());
             post.setPublished(dto.isPublished());
             post.setExcerpt(generateExcerpt(dto.getContent()));
             post.setUpdatedAt(LocalDateTime.now());
+
+            // only admin may change the author name; for authors it stays unchanged
+            if (SecurityUtils.isAdmin() && dto.getAuthor() != null && !dto.getAuthor().isBlank()) {
+                post.setAuthor(dto.getAuthor().trim());
+            }
+
+            post.setTags(getOrCreateTags(dto.getTags()));
         }
-        // Update tags
-        Set<Tags> tags = getOrCreateTags(dto.getTags());
-        post.setTags(tags);
-        // Save updated post
+
         postRepository.save(post);
         return "Post updated successfully";
     }
 
     public void deletePost(Long id) {
-        Posts post = postRepository.findById(id).orElseThrow(() -> new RuntimeException("Post not found"));
+        Post post = postRepository.findById(id).orElseThrow(() -> new RuntimeException("Post not found"));
         postRepository.delete(post);
     }
 
@@ -156,7 +164,7 @@ public class PostServiceImpl implements PostService {
     }
 
 
-    public PostCreateDTO toDTO(Posts post) {
+    public PostCreateDTO toDTO(Post post) {
 
         PostCreateDTO dto = new PostCreateDTO();
 
@@ -168,6 +176,7 @@ public class PostServiceImpl implements PostService {
         dto.setPublished(post.isPublished());
         dto.setPublishedAt(post.getPublishedAt());
         List<String> tagNames = new ArrayList<>();
+        dto.setOwnerId(post.getOwner() == null ? null : post.getOwner().getId());
 
         for (Tags tag : post.getTags()) {
             tagNames.add(tag.getName());

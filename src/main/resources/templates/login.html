@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | My Blog</title>
+    <link rel="stylesheet" th:href="@{/css/blog.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="form-container">
+    <div class="form-heading"><h1>Login</h1></div>
+
+    <p th:if="${param.error}" style="color:#b91c1c">Invalid email or password.</p>
+    <p th:if="${param.logout}" style="color:#15803d">You have been logged out.</p>
+    <p th:if="${param.registered}" style="color:#15803d">Registration successful. Please log in.</p>
+
+    <form th:action="@{/login}" method="post" class="post-form">
+        <label for="username">Email</label>
+        <input id="username" name="username" type="email" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Login</button>
+            <a th:href="@{/register}" class="btn btn-light">Create account</a>
+        </div>
+    </form>
+</main>
+
+</body>
+</html>

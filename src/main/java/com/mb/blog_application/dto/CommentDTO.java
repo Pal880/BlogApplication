@@ -15,6 +15,7 @@ public class CommentDTO {
     private String email;
     private String comment;
     private Long postId;
+    private  Long userId;
     private LocalDateTime createdAt;
     private LocalDateTime  updatedAt;
 }

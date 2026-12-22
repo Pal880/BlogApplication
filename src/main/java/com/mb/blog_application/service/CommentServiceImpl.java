@@ -2,9 +2,10 @@ package com.mb.blog_application.service;
 
 import com.mb.blog_application.dto.CommentDTO;
 import com.mb.blog_application.entity.Comments;
-import com.mb.blog_application.entity.Posts;
+import com.mb.blog_application.entity.Post;
 import com.mb.blog_application.repository.CommentRepository;
 import com.mb.blog_application.repository.PostRepository;
+import com.mb.blog_application.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,14 +20,24 @@ public class CommentServiceImpl implements CommentService {
     private  CommentRepository commentRepository;
     @Autowired
     private  PostRepository postRepository;
+    @Autowired
+    private  UserRepository userRepository;   // add to the service's dependencies
 
-    @Override
+
     @Transactional
-    public String addComment(CommentDTO dto, Long postId) {
+    public String addComment(CommentDTO dto, Long postId, Long userId) {
 
-        Posts post = postRepository.findById(postId).orElseThrow(() -> new RuntimeException("Post not found"));
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+
         Comments comment = toEntity(dto);
         comment.setPost(post);
+
+        // logged in: remember who wrote it; anonymous: stays null
+        if (userId != null) {
+            comment.setUser(userRepository.getReferenceById(userId));
+        }
+
         commentRepository.save(comment);
 
         return "Comment added successfully";
@@ -48,13 +59,9 @@ public class CommentServiceImpl implements CommentService {
 
     @Transactional
     public String updateComment(Long commentId, CommentDTO dto) {
-
-        Comments comment = commentRepository.findById(commentId).orElseThrow(() -> new RuntimeException("Comment not found"));
-        dto.setId(comment.getId());
-        comment.setName(dto.getName());
-        comment.setEmail(dto.getEmail());
+        Comments comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new RuntimeException("Comment not found"));
         comment.setComment(dto.getComment());
-
         return "Comment updated successfully";
     }
 
@@ -88,7 +95,9 @@ public class CommentServiceImpl implements CommentService {
 
         dto.setId(comment.getId());
         dto.setName(comment.getName());
+        dto.setEmail(comment.getEmail());          // was missing
         dto.setComment(comment.getComment());
+        dto.setUserId(comment.getUser() != null ? comment.getUser().getId() : null);
         dto.setPostId(comment.getPost().getId());
         dto.setCreatedAt(comment.getCreatedAt());
         dto.setUpdatedAt(comment.getUpdatedAt());

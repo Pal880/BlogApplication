@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
@@ -12,12 +13,8 @@
 
 <body>
 
-<header class="header">
-    <div class="container header-content">
-        <a th:href="@{/}" class="logo">My Blog</a>
-        <a th:href="@{/posts/new}" class="btn btn-primary">New Post</a>
-    </div>
-</header>
+<!-- Shared header: Login/Register when logged out, "Hi, name" + Logout when logged in -->
+<header th:replace="~{fragments/header :: header}"></header>
 
 <main class="container">
 
@@ -63,8 +60,8 @@
             <p th:text="${post.content}">Post content goes here.</p>
         </div>
 
-        <!-- Post Actions -->
-        <div class="post-actions">
+        <!-- Post Actions: only the post owner or an admin -->
+        <div class="post-actions" th:if="${canManage}">
 
             <a th:href="@{/posts/{id}/edit(id=${post.id})}"
                class="btn btn-primary">
@@ -96,8 +93,11 @@
         <!-- Existing Comments -->
         <div class="comments-list">
 
+            <!-- canEdit = the comment's own author
+                           OR the owner of this post / an admin (canManage) -->
             <div class="comment-card"
-                 th:each="c : ${comments.content}">
+                 th:each="c : ${comments.content}"
+                 th:with="canEdit=${canManage or (currentUserId != null and c.userId != null and c.userId == currentUserId)}">
 
                 <div class="comment-header">
 
@@ -113,31 +113,16 @@
                     Comment content
                 </p>
 
-                <!-- Update Comment -->
-                <form th:action="@{/comments/{commentId}/update(commentId=${c.id})}"
+                <!-- Update Comment: only the comment text is editable -->
+                <form th:if="${canEdit}"
+                      th:action="@{/comments/{commentId}/update(commentId=${c.id})}"
                       method="post"
                       class="comment-edit-form">
 
                     <input type="hidden" name="postId" th:value="${post.id}">
 
                     <div class="form-group">
-                        <label>Name</label>
-                        <input type="text"
-                               name="name"
-                               th:value="${c.name}"
-                               required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Email</label>
-                        <input type="email"
-                               name="email"
-                               th:value="${c.email}"
-                               required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Comment</label>
+                        <label>Edit comment</label>
                         <textarea name="comment"
                                   rows="3"
                                   required
@@ -151,7 +136,8 @@
                 </form>
 
                 <!-- Delete Comment -->
-                <form th:action="@{/comments/{commentId}/delete(commentId=${c.id})}"
+                <form th:if="${canEdit}"
+                      th:action="@{/comments/{commentId}/delete(commentId=${c.id})}"
                       method="post"
                       onsubmit="return confirm('Delete this comment?');">
 
@@ -180,16 +166,22 @@
 
             <h2>Leave a Comment</h2>
 
+            <p th:if="${loggedIn}" class="hint">
+                You are commenting with your account name and email.
+            </p>
+
             <form th:action="@{/posts/{postId}/comments(postId=${post.id})}"
                   th:object="${newComment}"
                   method="post">
 
+                <!-- Logged in: prefilled and locked. Logged out: the visitor types them. -->
                 <div class="form-group">
                     <label for="name">Name</label>
 
                     <input type="text"
                            id="name"
                            th:field="*{name}"
+                           th:readonly="${loggedIn}"
                            placeholder="Enter your name"
                            required>
                 </div>
@@ -200,6 +192,7 @@
                     <input type="email"
                            id="email"
                            th:field="*{email}"
+                           th:readonly="${loggedIn}"
                            placeholder="Enter your email"
                            required>
                 </div>

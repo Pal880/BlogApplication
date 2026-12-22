@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,12 +9,8 @@
 </head>
 <body>
 
-<header class="header">
-    <div class="container header-content">
-        <a th:href="@{/}" class="logo">My Blog</a>
-        <a th:href="@{/posts/new}" class="btn btn-primary">New Post</a>
-    </div>
-</header>
+<!-- Shared header: shows Login/Register when logged out, "Hi, name" + Logout when logged in -->
+<header th:replace="~{fragments/header :: header}"></header>
 
 <main class="container">
 
