@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Post Not Found | My Blog</title>
+    <link rel="stylesheet" th:href="@{/css/blog.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container">
+    <section class="empty-state">
+        <h2>Post Not Found</h2>
+        <p>This post doesn't exist or was deleted.</p>
+        <a th:href="@{/}" class="btn btn-primary">Back to Posts</a>
+    </section>
+</main>
+</body>
+</html>

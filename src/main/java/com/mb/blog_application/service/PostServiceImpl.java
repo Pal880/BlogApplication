@@ -1,6 +1,8 @@
 package com.mb.blog_application.service;
 
 import com.mb.blog_application.entity.Post;
+import com.mb.blog_application.entity.Tag;
+import com.mb.blog_application.exception.ResourceNotFoundException;
 import com.mb.blog_application.repository.UserRepository;
 import com.mb.blog_application.security.CustomUserDetails;
 import com.mb.blog_application.security.SecurityUtils;
@@ -8,8 +10,7 @@ import org.springframework.security.access.AccessDeniedException;
 import com.mb.blog_application.dto.FilterDTO;
 import com.mb.blog_application.dto.PostCreateDTO;
 import com.mb.blog_application.dto.TagDTO;
-import com.mb.blog_application.entity.Post;
-import com.mb.blog_application.entity.Tags;
+
 import com.mb.blog_application.repository.PostRepository;
 import com.mb.blog_application.repository.TagRepository;
 import com.mb.blog_application.repository.UserRepository;
@@ -38,18 +39,15 @@ public class PostServiceImpl implements PostService {
 
     public PostCreateDTO getBlogById(Long id) {
 
-        Post post = postRepository.findById(id).orElseThrow(() -> new RuntimeException("Post not found with id: " + id));
+        Post post = postRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));;
         return toDTO(post);
     }
 
 
-    public Page<PostCreateDTO> getPosts(String search, List<String> authors, List<Long> tagIds,
-                                        LocalDate from, LocalDate to,
-                                        String order, int start, int limit) {
+    public Page<PostCreateDTO> getPosts(String search, List<String> authors, List<Long> tagIds,LocalDate from, LocalDate to, String order, int start, int limit) {
 
-        limit = Math.min(Math.max(limit, 1), 10);                 // max 10 per page (1- 10)
-        int page = Math.max(start - 1, 0) / limit;                // start 1, 11, 21 -> page 0, 1, 2
-
+        limit = Math.min(Math.max(limit, 1), 10);
+        int page = Math.max(start - 1, 0) / limit;                
         Sort sort = "asc".equalsIgnoreCase(order)
                 ? Sort.by("publishedAt").ascending().and(Sort.by("id"))
                 : Sort.by("publishedAt").descending().and(Sort.by("id"));
@@ -67,6 +65,7 @@ public class PostServiceImpl implements PostService {
                 pageable
         ).map(this::toDTO);
     }
+
     @Transactional
     public Post createPost(PostCreateDTO dto) {
 
@@ -98,7 +97,7 @@ public class PostServiceImpl implements PostService {
     public String updatePost(PostCreateDTO dto, Long id) {
 
         Post post = postRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Post not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));;
 
         if (dto != null) {
             post.setTitle(dto.getTitle());
@@ -125,8 +124,8 @@ public class PostServiceImpl implements PostService {
     }
 
     // Find existing tags or create new ones
-    private Set<Tags> getOrCreateTags(List<String> tagNames) {
-        Set<Tags> tags = new LinkedHashSet<>();
+    private Set<Tag> getOrCreateTags(List<String> tagNames) {
+        Set<Tag> tags = new LinkedHashSet<>();
         if (tagNames == null) {
             return tags;
         }
@@ -135,9 +134,9 @@ public class PostServiceImpl implements PostService {
                 continue;
             }
             tagName = tagName.trim();
-            Tags tag = tagRepository.findByNameIgnoreCase(tagName).orElse(null);
+            Tag tag = tagRepository.findByNameIgnoreCase(tagName).orElse(null);
             if (tag == null) {
-                tag = new Tags();
+                tag = new Tag();
                 tag.setName(tagName);
                 tag = tagRepository.save(tag);
             }
@@ -178,7 +177,7 @@ public class PostServiceImpl implements PostService {
         List<String> tagNames = new ArrayList<>();
         dto.setOwnerId(post.getOwner() == null ? null : post.getOwner().getId());
 
-        for (Tags tag : post.getTags()) {
+        for (Tag tag : post.getTags()) {
             tagNames.add(tag.getName());
         }
 

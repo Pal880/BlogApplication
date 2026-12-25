@@ -8,7 +8,7 @@ import lombok.Setter;
 @Table(name = "comments")
 @Getter
 @Setter
-public class Comments extends AuditEntity {
+public class Comment extends AuditEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

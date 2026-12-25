@@ -1,7 +1,6 @@
 package com.mb.blog_application.security;
 
 import com.mb.blog_application.repository.CommentRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -9,9 +8,7 @@ import org.springframework.stereotype.Component;
 public class CommentSecurity {
 
     @Autowired
-    private  CommentRepository commentRepository;
-    @Autowired
-    private  PostSecurity postSecurity;
+    private CommentRepository commentRepository;
 
     public boolean canModify(Long commentId) {
         Long currentUserId = SecurityUtils.getCurrentUserId();
@@ -19,15 +16,14 @@ public class CommentSecurity {
             return false;
         }
 
-        boolean isCommentOwner = commentRepository.findOwnerIdById(commentId)
-                .map(currentUserId::equals)
-                .orElse(false);
-        if (isCommentOwner) {
+        // Admin can manage any comment
+        if (SecurityUtils.isAdmin()) {
             return true;
         }
 
-        return commentRepository.findPostIdById(commentId)
-                .map(postSecurity::canModify)
+        // Otherwise only the person who wrote the comment
+        return commentRepository.findOwnerIdById(commentId)
+                .map(currentUserId::equals)
                 .orElse(false);
     }
 }

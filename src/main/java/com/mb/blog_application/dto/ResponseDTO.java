@@ -1,6 +1,5 @@
 package com.mb.blog_application.dto;
 
-/** Common wrapper for every API response. */
 public record ResponseDTO<T>(
         boolean success,
         String message,
