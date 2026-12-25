@@ -93,7 +93,8 @@ public class PostViewController {
         model.addAttribute("newComment", newComment);
         model.addAttribute("loggedIn", SecurityUtils.isLoggedIn());
         model.addAttribute("canManage", postSecurity.canModify(id));
-        model.addAttribute("currentUserId", SecurityUtils.getCurrentUserId());   // <-- add this
+        model.addAttribute("currentUserId", SecurityUtils.getCurrentUserId());
+        model.addAttribute("isAdmin", SecurityUtils.isAdmin());
         return "post";
     }
 

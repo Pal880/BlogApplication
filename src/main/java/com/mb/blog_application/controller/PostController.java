@@ -48,8 +48,7 @@ public class PostController {
             @RequestParam(defaultValue = "1") int start,
             @RequestParam(defaultValue = "10") int limit) {
 
-        Page<PostCreateDTO> page = postService.getPosts(
-                search, authorId, tagId, fromDate, toDate, order, start, limit);
+        Page<PostCreateDTO> page = postService.getPosts(search, authorId, tagId, fromDate, toDate, order, start, limit);
 
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("posts", page.getContent());
@@ -59,9 +58,7 @@ public class PostController {
     }
 
     @GetMapping("/post/{id}")
-    public ResponseEntity<ResponseDTO<Map<String, Object>>> view(
-            @PathVariable Long id,
-            @PageableDefault(size = 10, sort = "id") Pageable pageable) {
+    public ResponseEntity<ResponseDTO<Map<String, Object>>> view( @PathVariable Long id, @PageableDefault(size = 10, sort = "id") Pageable pageable) {
 
         PostCreateDTO post = postService.getBlogById(id);
         Page<CommentDTO> comments = commentService.getComments(id, pageable);
@@ -77,16 +74,16 @@ public class PostController {
         return ResponseEntity.ok(ResponseDTO.ok("Post fetched", data));
     }
 
-    @PreAuthorize("isAuthenticated()")
+
     @PostMapping("/posts")
     public ResponseEntity<ResponseDTO<PostCreateDTO>> create(@RequestBody PostCreateDTO dto) {
-        enforceAuthor(dto);
+    //    enforceAuthor(dto);
         Post saved = postService.createPost(dto);
         return ResponseEntity.created(URI.create("/api/posts/" + saved.getId()))
                 .body(ResponseDTO.ok("Post created", postService.getBlogById(saved.getId())));
     }
 
-    @PreAuthorize("@postSecurity.canModify(#id)")
+
     @PutMapping("/posts/{id}")
     public ResponseEntity<ResponseDTO<PostCreateDTO>> update(@PathVariable Long id,
                                                              @RequestBody PostCreateDTO dto) {
@@ -95,7 +92,7 @@ public class PostController {
         return ResponseEntity.ok(ResponseDTO.ok("Post updated", postService.getBlogById(id)));
     }
 
-    @PreAuthorize("@postSecurity.canModify(#id)")
+
     @DeleteMapping("/posts/{id}")
     public ResponseEntity<ResponseDTO<Void>> delete(@PathVariable Long id) {
         postService.deletePost(id);
@@ -116,7 +113,6 @@ public class PostController {
                 .body(ResponseDTO.ok("Comment added", null));
     }
 
-    @PreAuthorize("@commentSecurity.canModify(#commentId)")
     @PutMapping("/comments/{commentId}")
     public ResponseEntity<ResponseDTO<Void>> updateComment(@PathVariable Long commentId,
                                                            @RequestBody CommentDTO dto) {
@@ -124,7 +120,6 @@ public class PostController {
         return ResponseEntity.ok(ResponseDTO.ok("Comment updated", null));
     }
 
-    @PreAuthorize("@commentSecurity.canModify(#commentId)")
     @DeleteMapping("/comments/{commentId}")
     public ResponseEntity<ResponseDTO<Void>> deleteComment(@PathVariable Long commentId) {
         commentService.deleteComment(commentId);

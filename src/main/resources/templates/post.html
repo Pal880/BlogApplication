@@ -93,17 +93,17 @@
         <!-- Existing Comments -->
         <div class="comments-list">
 
-            <!-- canEdit = the comment's own author
-                           OR the owner of this post / an admin (canManage) -->
+            <!-- canEdit = the comment's own writer or an admin -->
             <div class="comment-card"
                  th:each="c : ${comments.content}"
-                 th:with="canEdit=${canManage or (currentUserId != null and c.userId != null and c.userId == currentUserId)}">
+                 th:with="canEdit=${isAdmin or (currentUserId != null and c.userId != null and c.userId == currentUserId)}">
 
                 <div class="comment-header">
 
                     <div>
                         <h3 th:text="${c.name}">Commenter Name</h3>
 
+                        <!-- Delete the next line to hide emails from visitors -->
                         <small th:text="${c.email}">email@example.com</small>
                     </div>
 
@@ -227,3 +227,4 @@
 
 </body>
 </html>
+```

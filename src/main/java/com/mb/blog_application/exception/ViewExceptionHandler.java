@@ -1,0 +1,30 @@
+package com.mb.blog_application.exception;
+
+import com.mb.blog_application.controller.PostViewController;
+import com.mb.blog_application.security.SecurityUtils;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+import java.util.NoSuchElementException;
+
+@ControllerAdvice(assignableTypes = PostViewController.class)
+public class ViewExceptionHandler {
+
+    @ExceptionHandler(NoSuchElementException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleNotFound() {
+        return "error/404";
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public String handleAccessDenied(AccessDeniedException ex) {
+        if (!SecurityUtils.isLoggedIn()) {
+            throw ex;   // let Spring Security send them to login
+        }
+        return "error/403";
+    }
+}

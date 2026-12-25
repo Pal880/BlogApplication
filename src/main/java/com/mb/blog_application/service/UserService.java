@@ -30,6 +30,7 @@ public class UserService {
         User user = new User();
         user.setName(dto.getName().trim());
         user.setEmail(email);
+        // Hashes the password.
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
         user.setRole(Role.AUTHOR);          // public sign-up is always AUTHOR
         return userRepository.save(user);

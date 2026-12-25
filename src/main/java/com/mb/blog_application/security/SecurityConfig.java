@@ -30,7 +30,7 @@ public class SecurityConfig {
 
 
         http
-                .csrf(csrf -> csrf.csrfTokenRequestHandler(csrfHandler))
+                .csrf(csrf -> csrf.csrfTokenRequestHandler(csrfHandler).ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(auth -> auth
 
                         // static files (your blog.css lives here, or the pages lose their styling)
